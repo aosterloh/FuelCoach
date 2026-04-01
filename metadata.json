@@ -1,0 +1,7 @@
+{
+  "name": "My Fuel Coach",
+  "description": "High-performance nutrition and weight-loss AI.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

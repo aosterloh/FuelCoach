@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Stores user physical data and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "nickname": { "type": "string" },
+        "weight": { "type": "number" },
+        "height": { "type": "number" },
+        "birthYear": { "type": "integer" },
+        "activityLevel": { "type": "number" },
+        "dietaryRestriction": { "type": "string" },
+        "location": { "type": "string" },
+        "goalWeight": { "type": "number" },
+        "dailyCalorieTarget": { "type": "number" },
+        "streak": { "type": "integer" },
+        "lastLogDate": { "type": "string", "format": "date" },
+        "badges": { "type": "array", "items": { "type": "string" } },
+        "fastingConfig": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "window": { "type": "string" },
+            "startTime": { "type": "string" }
+          }
+        }
+      },
+      "required": ["uid", "nickname", "weight", "height", "birthYear"]
+    },
+    "FoodLog": {
+      "title": "Food Log Entry",
+      "description": "Daily food entries for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "calories": { "type": "number" },
+        "protein": { "type": "number" },
+        "carbs": { "type": "number" },
+        "fats": { "type": "number" },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "calories"]
+    },
+    "LoginSlogan": {
+      "title": "Login Slogan",
+      "description": "Funny slogans for the login button.",
+      "type": "object",
+      "properties": {
+        "text": { "type": "string" }
+      },
+      "required": ["text"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile document."
+    },
+    "/logs/{logId}": {
+      "schema": "FoodLog",
+      "description": "Individual food log entries."
+    },
+    "/slogans/{sloganId}": {
+      "schema": "LoginSlogan",
+      "description": "Collection of funny login slogans."
+    }
+  }
+}

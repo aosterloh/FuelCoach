@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.userId;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'nickname', 'weight', 'height', 'birthYear']) &&
+             data.uid == request.auth.uid &&
+             data.nickname is string && data.nickname.size() > 0 && data.nickname.size() < 50 &&
+             data.weight is number && data.weight > 0 &&
+             data.height is number && data.height > 0 &&
+             data.birthYear is int && data.birthYear > 1900;
+    }
+
+    function isValidLog(data) {
+      return data.keys().hasAll(['userId', 'date', 'calories']) &&
+             data.userId == request.auth.uid &&
+             data.calories is number && data.calories >= 0;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "aosterloh@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    match /logs/{logId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && request.resource.data.userId == request.auth.uid && isValidLog(request.resource.data);
+      allow update: if isDocOwner() && isValidLog(request.resource.data);
+      allow delete: if isDocOwner();
+    }
+
+    match /slogans/{sloganId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}
